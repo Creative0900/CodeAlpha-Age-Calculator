@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Age Calculator</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+
+    .card-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #111;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+    .card-title i { font-size: 24px; color: #534AB7; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 1rem;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: #666;
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 15px;
+      color: #333;
+      outline: none;
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: #534AB7;
+      box-shadow: 0 0 0 3px #EEEDFE;
+    }
+
+    .error {
+      font-size: 13px;
+      color: #E24B4A;
+      margin-bottom: 1rem;
+      min-height: 20px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-calc {
+      width: 100%;
+      height: 46px;
+      background: #534AB7;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 1.5rem;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-calc:hover { background: #3C3489; }
+    .btn-calc:active { transform: scale(0.98); }
+
+    .result { display: none; }
+    .result.show { display: block; }
+
+    .divider { height: 1px; background: #f0f0f0; margin-bottom: 1.25rem; }
+
+    .result-title { font-size: 13px; color: #888; margin-bottom: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 1rem;
+    }
+
+    .stat {
+      background: #EEEDFE;
+      border-radius: 12px;
+      padding: 16px 10px;
+      text-align: center;
+    }
+    .stat .num { font-size: 28px; font-weight: 700; color: #3C3489; }
+    .stat .lbl { font-size: 12px; color: #534AB7; margin-top: 4px; }
+
+    .extra-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .extra-card {
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .extra-card i { font-size: 20px; color: #534AB7; flex-shrink: 0; }
+    .extra-card .e-val { font-size: 15px; font-weight: 600; color: #222; }
+    .extra-card .e-lbl { font-size: 11px; color: #888; margin-top: 2px; }
+
+    .next-bday {
+      background: #E1F5EE;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .next-bday i { font-size: 20px; color: #085041; flex-shrink: 0; }
+    .next-bday .e-val { font-size: 14px; font-weight: 600; color: #085041; }
+    .next-bday .e-lbl { font-size: 11px; color: #0F6E56; margin-top: 2px; }
+
+    @media (max-width: 400px) {
+      .card { padding: 1.25rem; }
+      .stat .num { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="card-title">
+    <i class="ti ti-calendar-stats"></i>
+    Age Calculator
+  </div>
+
+  <div class="form-grid">
+    <div class="field">
+      <label for="dd">Day</label>
+      <input type="number" id="dd" placeholder="DD" min="1" max="31"/>
+    </div>
+    <div class="field">
+      <label for="mm">Month</label>
+      <select id="mm">
+        <option value="">Month</option>
+        <option value="1">January</option>
+        <option value="2">February</option>
+        <option value="3">March</option>
+        <option value="4">April</option>
+        <option value="5">May</option>
+        <option value="6">June</option>
+        <option value="7">July</option>
+        <option value="8">August</option>
+        <option value="9">September</option>
+        <option value="10">October</option>
+        <option value="11">November</option>
+        <option value="12">December</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="yyyy">Year</label>
+      <input type="number" id="yyyy" placeholder="YYYY" min="1900" max="2025"/>
+    </div>
+  </div>
+
+  <div class="error" id="errMsg"></div>
+
+  <button class="btn-calc" onclick="calculate()">
+    <i class="ti ti-calculator"></i>
+    Calculate Age
+  </button>
+
+  <div class="result" id="result">
+    <div class="divider"></div>
+    <div class="result-title">Your Age Is</div>
+    <div class="stats-grid">
+      <div class="stat"><div class="num" id="rYears">0</div><div class="lbl">Years</div></div>
+      <div class="stat"><div class="num" id="rMonths">0</div><div class="lbl">Months</div></div>
+      <div class="stat"><div class="num" id="rDays">0</div><div class="lbl">Days</div></div>
+    </div>
+    <div class="extra-grid">
+      <div class="extra-card">
+        <i class="ti ti-clock"></i>
+        <div><div class="e-val" id="rTotalMonths">0</div><div class="e-lbl">Total months</div></div>
+      </div>
+      <div class="extra-card">
+        <i class="ti ti-calendar"></i>
+        <div><div class="e-val" id="rTotalDays">0</div><div class="e-lbl">Total days</div></div>
+      </div>
+      <div class="extra-card">
+        <i class="ti ti-clock-hour-4"></i>
+        <div><div class="e-val" id="rHours">0</div><div class="e-lbl">Total hours</div></div>
+      </div>
+      <div class="extra-card">
+        <i class="ti ti-star"></i>
+        <div><div class="e-val" id="rWeeks">0</div><div class="e-lbl">Total weeks</div></div>
+      </div>
+    </div>
+    <div class="next-bday" style="margin-top:8px">
+      <i class="ti ti-cake"></i>
+      <div><div class="e-val" id="bdayMsg"></div><div class="e-lbl">Next birthday</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function isLeap(y) {
+    return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  }
+
+  function calculate() {
+    const dd = parseInt(document.getElementById('dd').value);
+    const mm = parseInt(document.getElementById('mm').value);
+    const yyyy = parseInt(document.getElementById('yyyy').value);
+    const err = document.getElementById('errMsg');
+    err.innerHTML = '';
+
+    // Validation
+    if (!dd || !mm || !yyyy) {
+      err.innerHTML = '<i class="ti ti-alert-circle" style="font-size:14px"></i> Please fill all fields.';
+      return;
+    }
+    if (yyyy < 1900 || yyyy > new Date().getFullYear()) {
+      err.innerHTML = '<i class="ti ti-alert-circle" style="font-size:14px"></i> Enter a valid year (1900–' + new Date().getFullYear() + ').';
+      return;
+    }
+    if (mm < 1 || mm > 12) {
+      err.innerHTML = '<i class="ti ti-alert-circle" style="font-size:14px"></i> Enter a valid month.';
+      return;
+    }
+    const daysInMonth = [31, isLeap(yyyy) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    if (dd < 1 || dd > daysInMonth[mm - 1]) {
+      err.innerHTML = '<i class="ti ti-alert-circle" style="font-size:14px"></i> Enter a valid day for this month.';
+      return;
+    }
+
+    const today = new Date();
+    const dob = new Date(yyyy, mm - 1, dd);
+
+    if (dob > today) {
+      err.innerHTML = '<i class="ti ti-alert-circle" style="font-size:14px"></i> Date of birth cannot be in the future.';
+      return;
+    }
+
+    // Age calculation
+    let years = today.getFullYear() - dob.getFullYear();
+    let months = today.getMonth() - dob.getMonth();
+    let days = today.getDate() - dob.getDate();
+
+    if (days < 0) {
+      months--;
+      const prevMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+      days += prevMonth.getDate();
+    }
+    if (months < 0) { years--; months += 12; }
+
+    const totalDays = Math.floor((today - dob) / (1000 * 60 * 60 * 24));
+    const totalMonths = years * 12 + months;
+    const totalWeeks = Math.floor(totalDays / 7);
+    const totalHours = totalDays * 24;
+
+    document.getElementById('rYears').textContent = years;
+    document.getElementById('rMonths').textContent = months;
+    document.getElementById('rDays').textContent = days;
+    document.getElementById('rTotalMonths').textContent = totalMonths.toLocaleString();
+    document.getElementById('rTotalDays').textContent = totalDays.toLocaleString();
+    document.getElementById('rHours').textContent = totalHours.toLocaleString();
+    document.getElementById('rWeeks').textContent = totalWeeks.toLocaleString();
+
+    // Next birthday
+    const months_arr = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const nextBday = new Date(today.getFullYear(), mm - 1, dd);
+    if (nextBday <= today) nextBday.setFullYear(today.getFullYear() + 1);
+    const daysLeft = Math.ceil((nextBday - today) / (1000 * 60 * 60 * 24));
+
+    if (daysLeft === 0) {
+      document.getElementById('bdayMsg').textContent = 'Today is your birthday! 🎉';
+    } else {
+      document.getElementById('bdayMsg').textContent =
+        months_arr[nextBday.getMonth()] + ' ' + nextBday.getDate() + ', ' + nextBday.getFullYear() + ' — ' + daysLeft + ' days away';
+    }
+
+    document.getElementById('result').classList.add('show');
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') calculate(); });
+</script>
+</body>
+</html>
